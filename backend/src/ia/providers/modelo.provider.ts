@@ -7,6 +7,20 @@ export interface GerarStreamInput {
   signal?: AbortSignal;
 }
 
+export interface AnalisarArquivoInput {
+  prompt: string;
+  imagemBase64?: string;
+  textoDocumento?: string;
+}
+
+export interface AnalisarArquivoOutput {
+  resposta: string;
+  modelo: string;
+  tokensEntrada?: number;
+  tokensSaida?: number;
+}
+
+
 export interface GerarRespostaOutput {
   resposta: string;
   modelo: string;
@@ -16,6 +30,8 @@ export interface GerarRespostaOutput {
 
 export interface GerarClassificaçãoChamadoInput {
   texto: string;
+  imagemBase64?: string;
+  textoDocumento?: string;
 }
 
 export interface GerarClassificaçãoChamadoOutput {
@@ -23,6 +39,7 @@ export interface GerarClassificaçãoChamadoOutput {
   categoria: string;
   prioridade: string;
   justificativa: string;
+  resposta: string;
   modelo?: string;
 }
 
@@ -43,6 +60,11 @@ export interface ModeloProvider {
   //   input: GerarClassificaçãoChamadoInput,
   // ): Promise<GerarClassificaçãoChamadoOutput>;
   conversar(input: ConversarInput): Promise<GerarRespostaOutput>;
+
+  analisarArquivo(
+    input: AnalisarArquivoInput,
+  ): Promise<AnalisarArquivoOutput>;
+
 }
 
 export const MODELO_PROVIDER = Symbol('MODELO_PROVIDER');

@@ -1,4 +1,4 @@
-import { BadGatewayException, Inject, Injectable } from '@nestjs/common';
+import { BadGatewayException, BadRequestException, Inject, Injectable } from '@nestjs/common';
 import {
   MODELO_PROVIDER,
   type ModeloProvider,
@@ -13,12 +13,25 @@ import {
 } from './domain/chamado-prioridade';
 import { buildClassificacaoPrompt } from './prompts/classificacao.prompt';
 import { buildPriorizacaoPrompt } from './prompts/priorizacao.prompt';
+import { buildPriorizacao2Prompt } from './prompts/prompt2.prompt';
 
 export interface ClassificacaoResultado {
   texto: string;
   categoria: ChamadoCategoria;
   modelo: string;
 }
+
+const TIPOS_IMAGEM = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+]);
+
+type UploadedFile = {
+  buffer: Buffer;
+  mimetype: string;
+  originalname: string;
+};
 
 export interface PriorizacaoResultado {
   texto: string;
@@ -38,7 +51,7 @@ export class ChamadosService {
   constructor(
     @Inject(MODELO_PROVIDER)
     private readonly modelo: ModeloProvider,
-  ) {}
+  ) { }
 
   async classificar(textoOriginal: string): Promise<ClassificacaoResultado> {
     const texto = textoOriginal.trim();
@@ -57,40 +70,98 @@ export class ChamadosService {
     };
   }
 
-  async priorizar(textoOriginal: string): Promise<PriorizacaoResultado> {
+  async priorizar(textoOriginal: string, arquivo?: UploadedFile): Promise<PriorizacaoResultado> {
     const texto = textoOriginal.trim();
     const prompt = buildPriorizacaoPrompt(texto);
-    const resultado = await this.modelo.gerar({ mensagem: prompt });
 
-    const parsed = this.parseAndValidatePriorizacao(resultado.resposta);
+    if (arquivo) {
+      if (!TIPOS_IMAGEM.has(arquivo.mimetype)) {
+        throw new BadRequestException('O tipo de arquivo não é suportado');
+      }
 
-    if (
-      !isChamadoPrioridade(parsed.prioridade) &&
-      parsed.prioridade !== 'REVISAO_HUMANA'
-    ) {
-      throw new BadGatewayException(
-        'O modelo retornou uma prioridade inválida',
-      );
+      const resultadoAntes = await this.modelo.analisarArquivo({
+        prompt,
+        imagemBase64: arquivo.buffer.toString('base64'),
+      });
+      // const prompt12 = buildPriorizacao2Prompt();
+
+      // const resultado = await this.modelo.gerar({
+      //   mensagem: prompt12,
+      // });
+
+      // const parsed = this.parseAndValidatePriorizacao(resultado.resposta.trim());
+
+      // if (
+      //   !isChamadoPrioridade(parsed.prioridade) &&
+      //   parsed.prioridade !== 'REVISAO_HUMANA'
+      // ) {
+      //   throw new BadGatewayException(
+      //     'O modelo retornou uma prioridade inválida',
+      //   );
+      // }
+
+      // if (!parsed.justificativa || parsed.justificativa.trim().length === 0) {
+      //   throw new BadGatewayException(
+      //     'O modelo não retornou uma justificativa válida',
+      //   );
+      // }
+
+      // return {
+      //   texto,
+      //   prioridade: parsed.prioridade,
+      //   justificativa: parsed.justificativa.trim(),
+      //   modelo: resultado.modelo,
+      //   revisaoHumana: parsed.prioridade === 'REVISAO_HUMANA',
+      // };
+
+        return {
+        texto,
+        prioridade: 'REVISAO_HUMANA',
+        justificativa: resultadoAntes.resposta.trim(),
+        modelo: resultadoAntes.modelo,
+        revisaoHumana: true,
+      };
+
     }
 
-    if (!parsed.justificativa || parsed.justificativa.trim().length === 0) {
-      throw new BadGatewayException(
-        'O modelo não retornou uma justificativa válida',
-      );
-    }
+    else{
+      const resultado = await this.modelo.gerar({ mensagem: prompt });
+      const parsed = this.parseAndValidatePriorizacao(resultado.resposta.trim());
 
-    return {
-      texto,
-      prioridade: parsed.prioridade,
-      justificativa: parsed.justificativa.trim(),
-      modelo: resultado.modelo,
-      revisaoHumana: parsed.prioridade === 'REVISAO_HUMANA',
-    };
+      if (
+        !isChamadoPrioridade(parsed.prioridade) &&
+        parsed.prioridade !== 'REVISAO_HUMANA'
+      ) {
+        throw new BadGatewayException(
+          'O modelo retornou uma prioridade inválida',
+        );
+      }
+
+      if (!parsed.justificativa || parsed.justificativa.trim().length === 0) {
+        throw new BadGatewayException(
+          'O modelo não retornou uma justificativa válida',
+        );
+      }
+
+      return {
+        texto,
+        prioridade: parsed.prioridade,
+        justificativa: parsed.justificativa.trim(),
+        modelo: resultado.modelo,
+        revisaoHumana: parsed.prioridade === 'REVISAO_HUMANA',
+      };
+    }
+      // return {
+      //   texto,
+      //   prioridade: 'REVISAO_HUMANA',
+      //   justificativa: 'O modelo não conseguiu determinar a prioridade com base no conteúdo do chamado. É necessária uma revisão humana para avaliar o impacto e alcance do problema.',
+      //   modelo: 'não informado',
+      //   revisaoHumana: true,
+      // };
   }
-
   private parseAndValidatePriorizacao(
-    resposta: string,
-  ): PriorizacaoModeloOutput {
+      resposta: string,
+    ): PriorizacaoModeloOutput {
     let parsed: unknown;
     try {
       parsed = JSON.parse(resposta.trim());

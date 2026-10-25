@@ -3,7 +3,7 @@ import { ChamadosService } from './chamados.service';
 import { ChamadosController } from './chamados.controller';
 import { IaModule } from 'src/ia/ia.module';
 import { AvaliadorClassificacaoService } from './avaliacao/avaliador-classificacao.service';
-import { AvaliadorPrioridadeService } from './avaliacao-prioridade/avaliador-prioridade.service';
+// import { AvaliadorPrioridadeService } from '../../../avaliacao-prioridade/avaliador-prioridade.service';
 
 @Module({
   imports: [IaModule],
@@ -11,8 +11,9 @@ import { AvaliadorPrioridadeService } from './avaliacao-prioridade/avaliador-pri
   providers: [
     ChamadosService,
     AvaliadorClassificacaoService,
-    AvaliadorPrioridadeService,
+    // AvaliadorPrioridadeService,
   ],
-  exports: [AvaliadorClassificacaoService, AvaliadorPrioridadeService],
+  exports: [AvaliadorClassificacaoService, // AvaliadorPrioridadeService
+  ],
 })
 export class ChamadosModule {}

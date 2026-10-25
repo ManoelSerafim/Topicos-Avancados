@@ -1,6 +1,7 @@
 services:
   api-topic:
-    build: ./backend
+    build:
+      context: ./backend
     ports:
       - "3000:3000"
     volumes:

@@ -1,6 +1,6 @@
 export function buildPriorizacaoPrompt(texto: string): string {
   return `
-Classifique o chamado em prioridade e gere a justificativa.
+Classifique o chamado em prioridade e gere a justificativa, utilize a imagem de apoio ou o texto do documento se houver, caso contrário utilize apenas o conteúdo do chamado.
 
 Prioridades permitidas:
 - CRITICA: indisponibilidade ampla, risco imediato ou impacto grave explicitamente informado.

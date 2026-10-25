@@ -6,14 +6,21 @@ import {
   Post,
   Res,
   ServiceUnavailableException,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { ResponderDto } from './dto/responder.dto';
 import { IaService } from './ia.service';
+import { AnalisarArquivoDto } from './dto/analisar-arquivo.dto';
+import { FileInterceptor } from '@nestjs/platform-express/multer/interceptors/file.interceptor';
+import { memoryStorage } from 'multer';
+import type { File as MulterFile } from 'multer';
+
 
 @Controller('ia')
 export class IaController {
-  constructor(private readonly iaService: IaService) {}
+  constructor(private readonly iaService: IaService) { }
 
   @Post('responder')
   async responder(@Body() dto: ResponderDto) {
@@ -92,5 +99,23 @@ export class IaController {
         'Não foi possível iniciar a geração',
       );
     }
+  }
+
+
+  @Post('analisar-arquivo')
+  @UseInterceptors(
+    FileInterceptor('arquivo', {
+      storage: memoryStorage(),
+      limits: {
+        fileSize: 5 * 1024 * 1024,
+        files: 1,
+      },
+    }),
+  )
+  analisarArquivo(
+    @Body() dto: AnalisarArquivoDto,
+    @UploadedFile() arquivo?: MulterFile,
+  ) {
+    return this.iaService.analisarArquivo(dto.prompt, arquivo);
   }
 }
