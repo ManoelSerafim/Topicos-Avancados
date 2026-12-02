@@ -1,14 +1,3 @@
-interface OllamaChatResponse {
-  model: string;
-  message?: {
-    role: string;
-    content: string;
-  };
-  done: boolean;
-  prompt_eval_count?: number;
-  eval_count?: number;
-}
-
 import { HttpService } from '@nestjs/axios';
 import {
   BadGatewayException,
@@ -80,7 +69,7 @@ export class OllamaProvider implements ModeloProvider {
 
   async gerar(input: GerarRespostaInput): Promise<GerarRespostaOutput> {
     const baseUrl = this.config.getOrThrow<string>('OLLAMA_BASE_URL');
-    const model = 'qwen3.5:2b';
+    const model = this.config.getOrThrow<string>('OLLAMA_MODEL');
     const timeout = Number(
       this.config.get<string>('OLLAMA_TIMEOUT_MS') ?? '30000',
     );

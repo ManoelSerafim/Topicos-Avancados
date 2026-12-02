@@ -13,7 +13,6 @@ import {
 } from './domain/chamado-prioridade';
 import { buildClassificacaoPrompt } from './prompts/classificacao.prompt';
 import { buildPriorizacaoPrompt } from './prompts/priorizacao.prompt';
-import { buildPriorizacao2Prompt } from './prompts/prompt2.prompt';
 
 export interface ClassificacaoResultado {
   texto: string;

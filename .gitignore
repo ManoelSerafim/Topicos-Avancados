@@ -1,0 +1,27 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Dependencies and build outputs
+node_modules/
+dist/
+build/
+coverage/
+.angular/
+
+# RAG generated artifacts
+data/rag/
+
+# Model weights and heavy binaries
+*.gguf
+*.bin
+*.safetensors
+*.pt
+*.onnx
+
+# Logs and OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
