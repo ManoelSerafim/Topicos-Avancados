@@ -5,6 +5,7 @@ import { ChamadosModule } from './chamados/chamados.module';
 import { ConversasModule } from './conversas/conversas.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
+import { RagModule } from './rag/rag.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { ConfigService } from '@nestjs/config';
     IaModule,
     ChamadosModule,
     ConversasModule,
+    RagModule,
   ],
 })
 export class AppModule {}

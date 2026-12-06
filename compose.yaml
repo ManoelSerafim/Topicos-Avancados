@@ -12,7 +12,7 @@ services:
     volumes:
       - ./backend:/app
       - node_modules:/app/node_modules
-      - ./base-conhecimento:/app/base-conhecimento:ro
+      - ./backend/base-conhecimento:/app/base-conhecimento:ro
       - rag_data:/app/data/rag
     env_file:
       - ./backend/.env
