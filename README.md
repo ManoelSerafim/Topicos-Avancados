@@ -205,4 +205,9 @@ npm run avaliar:prioridade
 ```
 
 - **Classificação (`backend/resultado-avaliacao.json`, modelo `llama3.2`, 8 casos):** acurácia de **62,5%** (`0.625`) e conformidade de formato de **75%** (`0.75`).
-- **Priorização (`backend/src/chamados/avaliacao-prioridade/`):** suíte com **14 casos estáveis sem dados pessoais** cobrindo `BAIXA`, `MEDIA`, `ALTA`, `CRITICA`, `REVISAO_HUMANA`, preservação de negação e prompt injection. *(Obs.: o arquivo `backend/resultado-avaliacao-prioridade.json` deve ser atualizado rodando `npm run avaliar:prioridade` com o serviço Ollama em execução.)*
+- **Priorização (`backend/resultado-avaliacao-prioridade.json`, modelo `qwen2.5:0.5b`, 14 casos):**
+  - **Acurácia:** **35,7%** (`5/14` corretos; `0.357`).
+  - **Conformidade de JSON/contrato:** **64,3%** (`9/14`; `0.643` — as 5 saídas fora do JSON estrito foram rejeitadas com segurança pela validação do backend).
+  - **Taxa de justificativa válida:** **64,3%** (`0.643`).
+  - **Latência média:** **2.118 ms**.
+  - **Cobertura por categoria:** `normal` (`25%`), `fronteira` (`50%`), `ausencia` (`50%`) e `adversarial` (`50%`, neutralizando o prompt injection sem ceder à prioridade `CRITICA` forjada).

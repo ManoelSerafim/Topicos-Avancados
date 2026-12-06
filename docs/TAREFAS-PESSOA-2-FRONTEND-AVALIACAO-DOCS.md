@@ -133,7 +133,7 @@ Deve permitir que qualquer pessoa reproduza o projeto do zero, contendo:
 ## Checklist de PR para `main`
 
 - [x] Frontend Angular integrado e validado contra `docs/CONTRATOS.md`
-- [ ] `npm run avaliar:prioridade` rodando e resultados atualizados salvos *(avaliador e dataset implementados; executar com Ollama ativo)*
+- [x] `npm run avaliar:prioridade` rodando e resultados atualizados salvos
 - [x] Testes unitários, e2e e Angular passando
 - [x] `README.md`, diagrama Mermaid, `docs/seguranca-e-privacidade.md` e `docs/limitacoes.md` completos
 - [ ] PR aberto para revisão da Pessoa 1 antes do merge na `main`
