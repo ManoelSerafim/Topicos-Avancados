@@ -128,4 +128,17 @@ describe('ChamadosApiService', () => {
       'x-perfil-usuario': 'SOLICITANTE',
     });
   });
+
+  it('deve normalizar fontesRag null vindo do PostgreSQL para array vazio', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ ...CHAMADO_FAKE, fontesRag: null, anexo: null }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    );
+
+    const resultado = await service.buscarPorId(CHAMADO_FAKE.id);
+    expect(resultado.fontesRag).toEqual([]);
+    expect(resultado.anexo).toBeNull();
+  });
 });

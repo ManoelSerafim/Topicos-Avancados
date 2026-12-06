@@ -49,7 +49,9 @@ export class ChamadosApiService {
       signal,
     });
 
-    return this.parseJsonResponse<ChamadoResponseDto>(response);
+    return this.normalizarChamado(
+      await this.parseJsonResponse<Record<string, unknown>>(response),
+    );
   }
 
   async listar(filtros?: ListarChamadosFiltro): Promise<ListarChamadosResponseDto> {
@@ -80,7 +82,18 @@ export class ChamadosApiService {
       : `${this.baseUrl}/chamados`;
 
     const response = await fetch(url, { method: 'GET' });
-    return this.parseJsonResponse<ListarChamadosResponseDto>(response);
+    const data = await this.parseJsonResponse<{
+      itens?: Record<string, unknown>[];
+      total?: number;
+    }>(response);
+    const itens = Array.isArray(data.itens)
+      ? data.itens.map((item) => this.normalizarChamado(item))
+      : [];
+
+    return {
+      itens,
+      total: typeof data.total === 'number' ? data.total : itens.length,
+    };
   }
 
   async buscarPorId(id: string): Promise<ChamadoResponseDto> {
@@ -92,7 +105,9 @@ export class ChamadosApiService {
       `${this.baseUrl}/chamados/${encodeURIComponent(id)}`,
       { method: 'GET' },
     );
-    return this.parseJsonResponse<ChamadoResponseDto>(response);
+    return this.normalizarChamado(
+      await this.parseJsonResponse<Record<string, unknown>>(response),
+    );
   }
 
   async revisar(
@@ -116,7 +131,9 @@ export class ChamadosApiService {
       },
     );
 
-    return this.parseJsonResponse<ChamadoResponseDto>(response);
+    return this.normalizarChamado(
+      await this.parseJsonResponse<Record<string, unknown>>(response),
+    );
   }
 
   async obterResumoObservabilidade(): Promise<ObservabilidadeResumoDto> {
@@ -127,7 +144,15 @@ export class ChamadosApiService {
     const response = await fetch(`${this.baseUrl}/observabilidade/resumo`, {
       method: 'GET',
     });
-    return this.parseJsonResponse<ObservabilidadeResumoDto>(response);
+    const data =
+      await this.parseJsonResponse<Partial<ObservabilidadeResumoDto>>(response);
+    return {
+      totalExecucoes: data.totalExecucoes ?? 0,
+      taxaValidacaoOk: data.taxaValidacaoOk ?? 0,
+      duracaoMediaMs: data.duracaoMediaMs ?? 0,
+      taxaDivergenciaIa: data.taxaDivergenciaIa ?? 0,
+      errosPorCategoria: data.errosPorCategoria ?? {},
+    };
   }
 
   async obterStatusIngestaoRag(): Promise<RagIngestaoStatusDto> {
@@ -138,7 +163,13 @@ export class ChamadosApiService {
     const response = await fetch(`${this.baseUrl}/rag/ingestao/status`, {
       method: 'GET',
     });
-    return this.parseJsonResponse<RagIngestaoStatusDto>(response);
+    const data =
+      await this.parseJsonResponse<Partial<RagIngestaoStatusDto>>(response);
+    return {
+      documentos: data.documentos ?? 0,
+      trechos: data.trechos ?? 0,
+      fontes: Array.isArray(data.fontes) ? data.fontes : [],
+    };
   }
 
   async executarIngestaoRag(): Promise<RagIngestaoResultadoDto> {
@@ -149,7 +180,68 @@ export class ChamadosApiService {
     const response = await fetch(`${this.baseUrl}/rag/ingestao`, {
       method: 'POST',
     });
-    return this.parseJsonResponse<RagIngestaoResultadoDto>(response);
+    const data =
+      await this.parseJsonResponse<Partial<RagIngestaoResultadoDto>>(response);
+    return {
+      documentosProcessados: data.documentosProcessados ?? 0,
+      documentosIgnorados: data.documentosIgnorados ?? 0,
+      trechosGerados: data.trechosGerados ?? 0,
+      erros: Array.isArray(data.erros) ? data.erros : [],
+    };
+  }
+
+  private normalizarChamado(raw: Record<string, unknown>): ChamadoResponseDto {
+    const prioridadeProposta = (raw['prioridadeProposta'] ??
+      raw['prioridade'] ??
+      'REVISAO_HUMANA') as ChamadoResponseDto['prioridadeProposta'];
+    const justificativaProposta = String(
+      raw['justificativaProposta'] ?? raw['justificativa'] ?? '',
+    );
+    const agora = new Date().toISOString();
+
+    return {
+      id: String(raw['id'] ?? ''),
+      textoOriginal: String(raw['textoOriginal'] ?? raw['texto'] ?? ''),
+      anexo: (raw['anexo'] as ChamadoResponseDto['anexo']) ?? null,
+      prioridadeProposta,
+      justificativaProposta,
+      revisaoHumanaObrigatoria:
+        typeof raw['revisaoHumanaObrigatoria'] === 'boolean'
+          ? raw['revisaoHumanaObrigatoria']
+          : prioridadeProposta === 'REVISAO_HUMANA' ||
+            prioridadeProposta === 'CRITICA',
+      prioridadeConfirmada:
+        (raw['prioridadeConfirmada'] as ChamadoResponseDto['prioridadeConfirmada']) ??
+        null,
+      justificativaConfirmada:
+        typeof raw['justificativaConfirmada'] === 'string'
+          ? raw['justificativaConfirmada']
+          : null,
+      statusFluxo:
+        (raw['statusFluxo'] as ChamadoResponseDto['statusFluxo']) ??
+        'AGUARDANDO_REVISAO',
+      origemUltimaAlteracao:
+        (raw['origemUltimaAlteracao'] as ChamadoResponseDto['origemUltimaAlteracao']) ??
+        'IA',
+      revisadoPor:
+        typeof raw['revisadoPor'] === 'string' ? raw['revisadoPor'] : null,
+      observacaoRevisao:
+        typeof raw['observacaoRevisao'] === 'string'
+          ? raw['observacaoRevisao']
+          : null,
+      divergenciaIa: Boolean(raw['divergenciaIa']),
+      fontesRag: Array.isArray(raw['fontesRag'])
+        ? (raw['fontesRag'] as ChamadoResponseDto['fontesRag'])
+        : [],
+      modeloUtilizado: String(
+        raw['modeloUtilizado'] ?? raw['modelo'] ?? 'não informado',
+      ),
+      versaoPrompt: String(raw['versaoPrompt'] ?? 'priorizacao-v1'),
+      criadoEm: String(raw['criadoEm'] ?? agora),
+      atualizadoEm: String(raw['atualizadoEm'] ?? raw['criadoEm'] ?? agora),
+      revisadoEm:
+        typeof raw['revisadoEm'] === 'string' ? raw['revisadoEm'] : null,
+    };
   }
 
   private async parseJsonResponse<T>(response: Response): Promise<T> {
