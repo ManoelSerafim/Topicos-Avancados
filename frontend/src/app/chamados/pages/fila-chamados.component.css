@@ -1,0 +1,139 @@
+.header-tight {
+  margin-bottom: 22px;
+}
+
+.inline-stats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.inline-stats strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.stat-sep {
+  width: 1px;
+  height: 14px;
+  background: var(--border-hairline);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.filters-left,
+.filters-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 7px 11px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-subtle);
+  cursor: pointer;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.id-cell {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.desc-main {
+  color: var(--text-primary);
+  font-weight: 500;
+  max-width: 280px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.desc-sub {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.decision-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-pending {
+  color: #b45309;
+  font-weight: 500;
+}
+
+.status-rejected {
+  color: #dc2626;
+  font-weight: 500;
+}
+
+.reviewer-cell {
+  color: var(--text-secondary);
+}
+
+.action-cell {
+  text-align: right;
+}
+
+.empty-table {
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.empty-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+
+.empty-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.feedback-box {
+  padding: 18px 20px;
+  display: flex;
+  gap: 8px;
+  color: #991b1b;
+}
+
+.table-footer-text {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.pager {
+  display: flex;
+  gap: 6px;
+}

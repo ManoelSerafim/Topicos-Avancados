@@ -1,0 +1,280 @@
+<a class="breadcrumb" routerLink="/chamados">
+  ← Fila de chamados
+  @if (chamado(); as item) {
+    <span>/</span>
+    <span class="mono">#{{ item.id.slice(0, 8) }}</span>
+  }
+</a>
+
+@if (carregando()) {
+  <section class="surface loading-box">
+    <p>Carregando dados do chamado...</p>
+  </section>
+} @else if (!chamado() && erro(); as falha) {
+  <section class="surface loading-box">
+    <p class="erro-titulo">{{ falha.titulo }} ({{ falha.codigo }})</p>
+    <p class="erro-texto">{{ falha.mensagem }}</p>
+    <a class="btn btn-secondary btn-sm" routerLink="/chamados">
+      Voltar para a fila
+    </a>
+  </section>
+} @else if (chamado(); as item) {
+  <div class="page-header header-compact">
+    <h1 class="page-title">Revisão de chamado</h1>
+    <span class="prio-inline status-text">
+      <span
+        class="dot"
+        [class.dot-warn]="item.statusFluxo === 'AGUARDANDO_REVISAO'"
+        [class.dot-baixa]="item.statusFluxo === 'CONFIRMADO'"
+        [class.dot-alta]="item.statusFluxo === 'CORRIGIDO'"
+        [class.dot-critica]="item.statusFluxo === 'REJEITADO'"
+      ></span>
+      {{ rotuloStatus(item.statusFluxo) }}
+    </span>
+  </div>
+
+  <div class="review-layout">
+    <!-- Coluna Esquerda: Fluxo Documental Aberto -->
+    <div>
+      <section class="doc-section">
+        <div class="doc-head">
+          <span class="micro-label">Relato original</span>
+          <span class="mono doc-date">
+            {{ item.criadoEm | date: 'dd/MM/yyyy HH:mm' }}
+          </span>
+        </div>
+        <p class="doc-body">{{ item.textoOriginal }}</p>
+        @if (item.anexo; as anexo) {
+          <div class="doc-meta-row">
+            <span class="mono doc-file">{{ anexo.nome }}</span>
+            <span>·</span>
+            <span>Apenas metadado retido por privacidade</span>
+          </div>
+        }
+      </section>
+
+      <section class="doc-section">
+        <div class="doc-head">
+          <span class="micro-label">Análise da IA</span>
+          <span class="tag-hairline-neutral">Registro imutável</span>
+        </div>
+        <div class="ai-prio-row">
+          <app-prioridade-dot
+            [prioridade]="item.prioridadeProposta"
+            [grande]="true"
+          />
+        </div>
+        <p class="doc-body doc-muted">{{ item.justificativaProposta }}</p>
+        <div class="doc-meta-row">
+          <span>Modelo <span class="mono">{{ item.modeloUtilizado }}</span></span>
+          <span>·</span>
+          <span>Prompt <span class="mono">{{ item.versaoPrompt }}</span></span>
+          @if (item.fontesRag.length > 0) {
+            <span>·</span>
+            <span>
+              Fonte:
+              <span class="mono">
+                {{ item.fontesRag[0].origem }} · {{ item.fontesRag[0].trechoId }}
+              </span>
+            </span>
+          }
+        </div>
+      </section>
+
+      @if (item.revisadoEm) {
+        <section class="doc-section">
+          <div class="doc-head">
+            <span class="micro-label">Última revisão registrada</span>
+            <span class="mono doc-date">
+              {{ item.revisadoEm | date: 'dd/MM/yyyy HH:mm' }}
+            </span>
+          </div>
+          @if (item.prioridadeConfirmada; as prioFinal) {
+            <div class="ai-prio-row">
+              <app-prioridade-dot [prioridade]="prioFinal" />
+            </div>
+          }
+          @if (item.justificativaConfirmada) {
+            <p class="doc-body doc-muted">{{ item.justificativaConfirmada }}</p>
+          }
+          <div class="doc-meta-row">
+            <span>Revisor: {{ item.revisadoPor }}</span>
+            @if (item.observacaoRevisao) {
+              <span>·</span>
+              <span>{{ item.observacaoRevisao }}</span>
+            }
+          </div>
+        </section>
+      }
+    </div>
+
+    <!-- Coluna Direita: Painel Único de Decisão -->
+    <div>
+      <section class="surface decision-body">
+        <div class="doc-head decision-title-row">
+          <span class="decision-title">Decisão do atendente</span>
+          <span class="tag-hairline-neutral">
+            {{ isAtendente() ? 'Perfil Atendente' : 'Somente leitura' }}
+          </span>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Ação de revisão">
+          <button
+            type="button"
+            class="seg-btn"
+            [class.active]="acao() === 'CONFIRMAR'"
+            [disabled]="confirmarBloqueado() || !isAtendente()"
+            (click)="selecionarAcao('CONFIRMAR')"
+          >
+            Confirmar
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            [class.active]="acao() === 'CORRIGIR'"
+            [disabled]="!isAtendente()"
+            (click)="selecionarAcao('CORRIGIR')"
+          >
+            Corrigir
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            [class.active]="acao() === 'REJEITAR'"
+            [disabled]="!isAtendente()"
+            (click)="selecionarAcao('REJEITAR')"
+          >
+            Rejeitar
+          </button>
+        </div>
+
+        @if (confirmarBloqueado()) {
+          <p class="rule-hint">
+            Confirmar fica indisponível quando a IA solicita revisão manual.
+          </p>
+        }
+
+        @if (acao() === 'CORRIGIR') {
+          <div class="field-group">
+            <span class="field-label">Nova prioridade</span>
+            <div class="prio-selector">
+              @for (p of prioridadesDisponiveis; track p) {
+                <button
+                  type="button"
+                  class="prio-opt"
+                  [class.active]="prioridadeConfirmada() === p"
+                  [disabled]="!isAtendente()"
+                  (click)="prioridadeConfirmada.set(p)"
+                >
+                  <app-prioridade-dot [prioridade]="p" />
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        @if (acao() !== 'REJEITAR') {
+          <div class="field-group">
+            <label class="field-label" for="justificativa-final">
+              Justificativa final
+            </label>
+            <textarea
+              id="justificativa-final"
+              class="textarea-box"
+              [ngModel]="justificativaConfirmada()"
+              (ngModelChange)="justificativaConfirmada.set($event)"
+              [disabled]="!isAtendente()"
+              placeholder="Ajuste ou complemente a justificativa da priorização..."
+            ></textarea>
+          </div>
+        }
+
+        <div class="field-group two-cols">
+          <div>
+            <label class="field-label" for="revisor-nome">Responsável *</label>
+            <input
+              id="revisor-nome"
+              class="input-clean"
+              type="text"
+              [ngModel]="revisor()"
+              (ngModelChange)="revisor.set($event)"
+              [disabled]="!isAtendente()"
+              placeholder="Ex.: Ana Souza"
+            />
+          </div>
+          <div>
+            <label class="field-label" for="revisor-obs">
+              Observação {{ acao() === 'REJEITAR' ? '*' : '' }}
+            </label>
+            <input
+              id="revisor-obs"
+              class="input-clean"
+              type="text"
+              [ngModel]="observacao()"
+              (ngModelChange)="observacao.set($event)"
+              [disabled]="!isAtendente()"
+              [placeholder]="
+                acao() === 'REJEITAR'
+                  ? 'Motivo obrigatório'
+                  : 'Opcional'
+              "
+            />
+          </div>
+        </div>
+
+        <div class="audit-line">
+          <span>Divergência com a IA</span>
+          <span class="audit-value">
+            @if (haveraDivergencia()) {
+              {{ rotuloPrioridade(item.prioridadeProposta) }} →
+              {{
+                acao() === 'REJEITAR'
+                  ? 'Rejeitado'
+                  : rotuloPrioridade(prioridadeConfirmada())
+              }}
+            } @else {
+              Sem divergência
+            }
+          </span>
+        </div>
+
+        @if (erro(); as falha) {
+          <div class="inline-feedback err-box" role="alert">
+            <strong>{{ falha.titulo }} ({{ falha.codigo }}):</strong>
+            {{ falha.mensagem }}
+          </div>
+        }
+
+        @if (sucessoMensagem(); as msg) {
+          <div class="inline-feedback ok-box" role="status">
+            {{ msg }}
+          </div>
+        }
+
+        <button
+          type="button"
+          class="btn btn-primary submit-full"
+          [disabled]="!formularioValido()"
+          (click)="enviarRevisao()"
+        >
+          {{ salvando() ? 'Salvando...' : 'Salvar revisão' }}
+        </button>
+
+        @if (!isAtendente()) {
+          <button
+            type="button"
+            class="btn btn-secondary submit-full test-guard-btn"
+            [disabled]="salvando()"
+            (click)="enviarRevisao(true)"
+          >
+            Testar bloqueio de autorização (perfil Solicitante)
+          </button>
+        }
+      </section>
+
+      <p class="below-note">
+        No perfil Solicitante, este painel permanece em modo somente leitura.
+      </p>
+    </div>
+  </div>
+}

@@ -1,11 +1,14 @@
-import { Component } from '@angular/core';
-import { ChatStreamComponent } from './ia/chat-stream.component';
+import { Component, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { PerfilSessaoService } from './core/services/perfil-sessao.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [ChatStreamComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App {}
+export class App {
+  protected readonly sessao = inject(PerfilSessaoService);
+}

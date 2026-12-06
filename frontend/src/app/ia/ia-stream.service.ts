@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { environment } from '../../environments/environment';
 
 export interface StreamEvent {
   type: 'delta' | 'done' | 'error';
@@ -12,7 +13,7 @@ export class IaStreamService {
     mensagem: string,
     signal: AbortSignal,
   ): AsyncIterable<StreamEvent> {
-    const response = await fetch('http://localhost:3000/ia/responder-stream', {
+    const response = await fetch(`${environment.apiUrl}/ia/responder-stream`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ mensagem }),
