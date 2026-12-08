@@ -87,6 +87,42 @@ describe('IngestaoService', () => {
     expect(trechos.map((trecho) => trecho.texto).join('')).toBe(texto);
   });
 
+  it('ignora extensões não suportadas e grava documentos.json e trechos.jsonl', async () => {
+    const diretorioFontes = join(diretorioTemporario, 'fontes');
+    const diretorioSaida = join(diretorioTemporario, 'saida');
+    process.env.RAG_SOURCE_DIR = diretorioFontes;
+    process.env.RAG_OUTPUT_DIR = diretorioSaida;
+    await mkdir(diretorioFontes, { recursive: true });
+    await writeFile(
+      join(diretorioFontes, 'regras.md'),
+      'Regra 1: Indisponibilidade ampla é CRITICA.',
+      'utf8',
+    );
+    await writeFile(join(diretorioFontes, 'anexo.pdf'), '%PDF-1.4', 'utf8');
+
+    const resultado = await new IngestaoService().executar();
+
+    expect(resultado).toMatchObject({
+      documentosProcessados: 1,
+      trechosGerados: 1,
+      erros: [],
+    });
+
+    const documentos = JSON.parse(
+      await readFile(join(diretorioSaida, 'documentos.json'), 'utf8'),
+    ) as Array<{ origem: string }>;
+    expect(documentos.map((d) => d.origem)).toEqual(['regras.md']);
+
+    const trechos = (
+      await readFile(join(diretorioSaida, 'trechos.jsonl'), 'utf8')
+    )
+      .trim()
+      .split('\n')
+      .map((linha) => JSON.parse(linha) as { origem: string; texto: string });
+    expect(trechos).toHaveLength(1);
+    expect(trechos[0].origem).toBe('regras.md');
+  });
+
   it('ingere os três documentos e ignora todos na execução seguinte', async () => {
     process.env.RAG_SOURCE_DIR = join(__dirname, '../../../base-conhecimento');
     process.env.RAG_OUTPUT_DIR = join(diretorioTemporario, 'saida');

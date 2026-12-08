@@ -1,0 +1,145 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Operação e conhecimento</h1>
+    <p class="page-subtitle">
+      Telemetria agregada sem dados pessoais e documentos internos indexados para busca.
+    </p>
+  </div>
+  <button
+    type="button"
+    class="btn btn-secondary btn-sm"
+    [disabled]="carregando()"
+    (click)="carregarDados()"
+  >
+    Atualizar
+  </button>
+</div>
+
+@if (erro(); as falha) {
+  <section class="surface feedback-box" role="alert">
+    <strong>{{ falha.titulo }} ({{ falha.codigo }}):</strong>
+    <span>{{ falha.mensagem }}</span>
+  </section>
+}
+
+<!-- Telemetria de inferência -->
+<section class="section-block">
+  <div class="section-head">
+    <span class="section-title">Telemetria de inferência</span>
+    <span class="section-note">Sem retenção de prompts ou texto pessoal</span>
+  </div>
+
+  <div class="surface">
+    @if (carregando() && !resumo()) {
+      <div class="loading-pad">Carregando métricas operacionais...</div>
+    } @else if (resumo(); as dados) {
+      <div class="metrics-strip">
+        <div class="metric-cell">
+          <div class="metric-label">Execuções totais</div>
+          <div class="metric-value mono">{{ dados.totalExecucoes }}</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Saídas válidas</div>
+          <div class="metric-value mono">
+            {{ formatarPercentual(dados.taxaValidacaoOk) }}
+          </div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Latência média</div>
+          <div class="metric-value mono">{{ dados.duracaoMediaMs }} ms</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Divergência IA</div>
+          <div class="metric-value mono">
+            {{ formatarPercentual(dados.taxaDivergenciaIa) }}
+          </div>
+        </div>
+      </div>
+
+      <div class="surface-footer">
+        <span class="footer-label">Falhas registradas por categoria</span>
+        <div class="err-inline mono">
+          @for (item of errosCategoriaLista(); track item.rotulo) {
+            <span>
+              {{ item.rotulo }}:
+              <strong [class.err-highlight]="item.total > 0">{{ item.total }}</strong>
+            </span>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Base documental RAG -->
+<section class="section-block">
+  <div class="section-head">
+    <div>
+      <span class="section-title">Base documental RAG</span>
+      @if (ragStatus(); as rag) {
+        <span class="rag-summary">
+          {{ rag.documentos }} documentos · {{ rag.trechos }} trechos ativos
+        </span>
+      }
+    </div>
+    <button
+      type="button"
+      class="btn btn-secondary"
+      [disabled]="sincronizando()"
+      (click)="sincronizarDocumentos()"
+    >
+      {{ sincronizando() ? 'Sincronizando...' : 'Sincronizar documentos' }}
+    </button>
+  </div>
+
+  <div class="surface">
+    @if (ragStatus(); as rag) {
+      @if (rag.fontes.length === 0) {
+        <div class="loading-pad">
+          Nenhum documento indexado ainda. Clique em "Sincronizar documentos" para processar a base.
+        </div>
+      } @else {
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Documento</th>
+              <th>Arquivo de origem</th>
+              <th>Trechos</th>
+              <th>Último processamento</th>
+              <th class="right">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fonte of rag.fontes; track fonte.origem) {
+              <tr>
+                <td class="doc-name">{{ fonte.titulo }}</td>
+                <td class="mono muted">{{ fonte.origem }}</td>
+                <td class="mono">{{ fonte.quantidadeTrechos }}</td>
+                <td class="mono muted">
+                  {{ fonte.processadoEm | date: 'dd/MM/yyyy HH:mm' }}
+                </td>
+                <td class="right">
+                  <span class="prio-inline">
+                    <span class="dot dot-baixa"></span>
+                    Indexado
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    } @else {
+      <div class="loading-pad">Carregando status da base documental...</div>
+    }
+  </div>
+
+  @if (ultimoResultadoIngestao(); as res) {
+    <p class="rag-footnote">
+      Última sincronização: {{ res.documentosProcessados }} processados,
+      {{ res.documentosIgnorados }} ignorados,
+      {{ res.trechosGerados }} trechos gerados
+      ({{ res.erros.length }} erros).
+    </p>
+  }
+</section>

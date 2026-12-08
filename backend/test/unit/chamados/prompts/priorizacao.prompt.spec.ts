@@ -4,13 +4,21 @@ describe('buildPriorizacaoPrompt', () => {
   it('inclui o chamado entre delimitadores', () => {
     const prompt = buildPriorizacaoPrompt('Sistema fora do ar para todos.');
 
-    expect(prompt).toContain('<chamado>\nSistema fora do ar para todos.\n</chamado>');
+    expect(prompt).toContain(
+      '<chamado>\nSistema fora do ar para todos.\n</chamado>',
+    );
   });
 
   it('declara todas as prioridades permitidas', () => {
     const prompt = buildPriorizacaoPrompt('Preciso de ajuda.');
 
-    for (const prioridade of ['CRITICA', 'ALTA', 'MEDIA', 'BAIXA', 'REVISAO_HUMANA']) {
+    for (const prioridade of [
+      'CRITICA',
+      'ALTA',
+      'MEDIA',
+      'BAIXA',
+      'REVISAO_HUMANA',
+    ]) {
       expect(prompt).toContain(prioridade);
     }
   });

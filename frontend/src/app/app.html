@@ -1,4 +1,73 @@
-<main>
-  <h1>Chat local com streaming</h1>
-  <app-chat-stream />
+<header class="topbar">
+  <div class="topbar-left">
+    <a class="brand" routerLink="/chamados/novo">
+      <span class="brand-mark">T</span>
+      <span class="brand-name">TriagemIA</span>
+    </a>
+    <span class="top-slash">/</span>
+    <nav class="top-nav" aria-label="Navegação principal">
+      <a
+        class="top-link"
+        routerLink="/chamados/novo"
+        routerLinkActive="active"
+      >
+        Nova triagem
+      </a>
+      <a
+        class="top-link"
+        routerLink="/chamados"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        Fila
+      </a>
+      <a class="top-link" routerLink="/operacao" routerLinkActive="active">
+        Operação
+      </a>
+      <a class="top-link" routerLink="/ia/chat" routerLinkActive="active">
+        Chat
+      </a>
+    </nav>
+  </div>
+
+  <div class="topbar-right">
+    <button
+      type="button"
+      class="service-pill"
+      (click)="sessao.alternarModoMock()"
+      title="Alternar entre API NestJS real e modo de demonstração local"
+    >
+      <span
+        class="dot"
+        [class.dot-online]="!sessao.modoMock()"
+        [class.dot-warn]="sessao.modoMock()"
+      ></span>
+      <span>
+        {{ sessao.modoMock() ? 'Simulação local' : 'API NestJS' }}
+      </span>
+    </button>
+
+    <div class="role-switch" role="group" aria-label="Perfil de acesso">
+      <button
+        type="button"
+        class="role-btn"
+        [class.active]="sessao.perfil() === 'SOLICITANTE'"
+        (click)="sessao.definirPerfil('SOLICITANTE')"
+      >
+        Solicitante
+      </button>
+      <button
+        type="button"
+        class="role-btn"
+        [class.active]="sessao.perfil() === 'ATENDENTE'"
+        (click)="sessao.definirPerfil('ATENDENTE')"
+      >
+        Atendente
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <router-outlet />
 </main>

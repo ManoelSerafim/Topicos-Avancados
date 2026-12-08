@@ -1,0 +1,238 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Nova triagem</h1>
+    <p class="page-subtitle">
+      Descreva a solicitação para receber sugestão de prioridade fundamentada nas regras internas.
+    </p>
+  </div>
+</div>
+
+<div class="triage-grid">
+  <!-- Formulário -->
+  <section class="surface">
+    @if (estado() === 'loading') {
+      <div class="progress-bar-top" aria-hidden="true">
+        <div class="progress-bar-fill"></div>
+      </div>
+    }
+
+    <form (ngSubmit)="enviar()">
+      <div class="form-section">
+        <div class="field-top">
+          <label class="field-label" for="texto-chamado">Descrição do chamado</label>
+          <span
+            class="mono counter-text"
+            [class.counter-warn]="texto().length > 0 && !textoValido()"
+          >
+            {{ contagemCaracteres() }} / 2000
+          </span>
+        </div>
+
+        <textarea
+          id="texto-chamado"
+          name="texto"
+          class="textarea-clean"
+          [ngModel]="texto()"
+          (ngModelChange)="atualizarTexto($event)"
+          [disabled]="estado() === 'loading'"
+          maxlength="2000"
+          placeholder="Descreva o problema, quantas pessoas estão afetadas e se existe alternativa temporária (mínimo 10 caracteres)..."
+        ></textarea>
+
+        @if (texto().length > 0 && contagemCaracteres() < 10) {
+          <p class="inline-hint-error">
+            Informe pelo menos 10 caracteres válidos para realizar a análise.
+          </p>
+        }
+      </div>
+
+      <div class="attach-row">
+        <div class="attach-left">
+          <svg
+            class="attach-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#71717A"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path
+              d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"
+            />
+          </svg>
+          @if (arquivoSelecionado(); as arquivo) {
+            <span class="attach-name">{{ arquivo.name }}</span>
+            <span class="attach-size">{{ formatarTamanho(arquivo.size) }}</span>
+          } @else {
+            <span class="attach-placeholder">Nenhum anexo selecionado (opcional)</span>
+          }
+        </div>
+
+        <div class="attach-actions">
+          <input
+            #fileInput
+            type="file"
+            class="visually-hidden"
+            accept=".png,.jpg,.jpeg,.webp,.txt,image/png,image/jpeg,image/webp,text/plain"
+            [disabled]="estado() === 'loading'"
+            (change)="aoSelecionarArquivo($event)"
+          />
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            [disabled]="estado() === 'loading'"
+            (click)="fileInput.click()"
+          >
+            {{ arquivoSelecionado() ? 'Trocar' : 'Anexar arquivo' }}
+          </button>
+          @if (arquivoSelecionado()) {
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm btn-remove"
+              [disabled]="estado() === 'loading'"
+              (click)="removerArquivo(fileInput)"
+            >
+              Remover
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="attach-rules">
+        Aceita PNG, JPG, WebP ou TXT até 5 MB. Apenas metadados são mantidos no histórico.
+      </div>
+
+      @if (erroValidacaoAnexo(); as erroAnexo) {
+        <div class="inline-alert-row" role="alert">
+          <span class="dot dot-critica"></span>
+          <span>{{ erroAnexo }}</span>
+        </div>
+      }
+
+      @if (estado() === 'loading') {
+        <div class="inline-status-row" aria-live="polite">
+          <span>Analisando chamado com o modelo local...</span>
+          <span class="mono">{{ segundosDecorridos() }}s</span>
+        </div>
+      }
+
+      @if (estado() === 'cancelled') {
+        <div class="inline-status-row" role="status">
+          <span>Análise cancelada. Nenhum registro foi salvo.</span>
+        </div>
+      }
+
+      @if (estado() === 'error' && erroApi(); as falha) {
+        <div class="inline-alert-row" role="alert">
+          <span class="dot dot-critica"></span>
+          <div>
+            <strong>{{ falha.titulo }}</strong>
+            <span class="mono err-code">{{ falha.codigo }}</span>
+            <div class="err-detail">{{ falha.mensagem }}</div>
+          </div>
+        </div>
+      }
+
+      <div class="surface-footer">
+        <button
+          type="button"
+          class="btn btn-ghost"
+          [disabled]="estado() === 'loading'"
+          (click)="limparFormulario(fileInput)"
+        >
+          Limpar
+        </button>
+
+        <div class="footer-right-actions">
+          @if (estado() === 'loading') {
+            <button
+              type="button"
+              class="btn btn-secondary"
+              (click)="cancelar()"
+            >
+              Cancelar
+            </button>
+          }
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="!podeEnviar()"
+          >
+            {{ estado() === 'loading' ? 'Analisando...' : 'Priorizar chamado' }}
+          </button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- Resultado da IA -->
+  @if (resultado(); as chamado) {
+    <section class="surface" aria-live="polite">
+      <div class="result-block">
+        <div class="result-top">
+          <span class="micro-label">Proposta da IA</span>
+          <span class="prio-inline status-muted">
+            <span class="dot dot-warn"></span>
+            {{ rotuloStatusFluxo(chamado.statusFluxo) }}
+          </span>
+        </div>
+
+        <div class="priority-display">
+          <app-prioridade-dot
+            [prioridade]="chamado.prioridadeProposta"
+            [grande]="true"
+          />
+          @if (chamado.revisaoHumanaObrigatoria) {
+            <span class="tag-hairline-red">Revisão obrigatória</span>
+          }
+        </div>
+      </div>
+
+      <div class="result-block">
+        <span class="micro-label">Justificativa</span>
+        <p class="justificativa-text">{{ chamado.justificativaProposta }}</p>
+      </div>
+
+      <div class="result-block">
+        <span class="micro-label">Fontes consultadas</span>
+        @if (chamado.fontesRag.length > 0) {
+          <div class="sources-list">
+            @for (fonte of chamado.fontesRag; track fonte.trechoId + fonte.documentoId) {
+              <div class="source-row">
+                <span class="source-left">{{ fonte.titulo }}</span>
+                <span class="source-ref">
+                  {{ fonte.origem }} · {{ fonte.trechoId }}
+                </span>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="empty-sources">
+            Nenhuma fonte adicional recuperada; análise baseada somente no texto do chamado.
+          </p>
+        }
+      </div>
+
+      <div class="surface-footer">
+        <span class="meta-footer-text">
+          #{{ chamado.id.slice(0, 8) }} · {{ chamado.modeloUtilizado }} ·
+          {{ chamado.criadoEm | date: 'dd/MM HH:mm' }}
+        </span>
+        <a
+          class="btn btn-secondary btn-sm"
+          [routerLink]="['/chamados', chamado.id]"
+        >
+          Abrir revisão →
+        </a>
+      </div>
+    </section>
+  } @else {
+    <section class="surface empty-result">
+      <span class="micro-label">Proposta da IA</span>
+      <p class="empty-title">Aguardando envio do chamado</p>
+      <p class="empty-desc">
+        Após o envio, a prioridade sugerida, a justificativa e as fontes consultadas aparecerão aqui para conferência ou revisão.
+      </p>
+    </section>
+  }
+</div>

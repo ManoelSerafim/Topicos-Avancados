@@ -1,0 +1,196 @@
+<div class="page-header header-tight">
+  <div>
+    <h1 class="page-title">Fila de chamados</h1>
+    <p class="page-subtitle">
+      Acompanhe sugestões da IA, pendências de revisão e decisões registradas.
+    </p>
+  </div>
+
+  <div class="inline-stats" aria-label="Resumo da página atual">
+    <span><strong>{{ total() }}</strong> total</span>
+    <span class="stat-sep"></span>
+    <span><strong>{{ totalPendentes() }}</strong> pendentes</span>
+    <span class="stat-sep"></span>
+    <span><strong>{{ totalConfirmados() }}</strong> confirmados</span>
+    <span class="stat-sep"></span>
+    <span><strong>{{ totalDivergencias() }}</strong> divergências</span>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="filters-left">
+    <select
+      aria-label="Filtrar por status"
+      class="select-clean"
+      [ngModel]="filtroStatus()"
+      (ngModelChange)="filtroStatus.set($event); aplicarFiltros()"
+    >
+      <option value="">Status: Todos</option>
+      <option value="AGUARDANDO_REVISAO">Aguardando revisão</option>
+      <option value="CONFIRMADO">Confirmado</option>
+      <option value="CORRIGIDO">Corrigido</option>
+      <option value="REJEITADO">Rejeitado</option>
+    </select>
+
+    <select
+      aria-label="Filtrar por prioridade"
+      class="select-clean"
+      [ngModel]="filtroPrioridade()"
+      (ngModelChange)="filtroPrioridade.set($event); aplicarFiltros()"
+    >
+      <option value="">Prioridade: Todas</option>
+      <option value="CRITICA">Crítica</option>
+      <option value="ALTA">Alta</option>
+      <option value="MEDIA">Média</option>
+      <option value="BAIXA">Baixa</option>
+      <option value="REVISAO_HUMANA">Revisão humana</option>
+    </select>
+
+    <label class="toggle-btn">
+      <input
+        type="checkbox"
+        [ngModel]="apenasRevisaoObrigatoria()"
+        (ngModelChange)="apenasRevisaoObrigatoria.set($event); aplicarFiltros()"
+      />
+      <span>Revisão obrigatória</span>
+    </label>
+  </div>
+
+  <div class="filters-right">
+    <button
+      type="button"
+      class="btn btn-secondary btn-sm"
+      [disabled]="carregando()"
+      (click)="buscar()"
+    >
+      Atualizar
+    </button>
+    <a class="btn btn-primary" routerLink="/chamados/novo">+ Novo chamado</a>
+  </div>
+</div>
+
+@if (erro(); as falha) {
+  <section class="surface feedback-box" role="alert">
+    <strong>{{ falha.titulo }} ({{ falha.codigo }}):</strong>
+    <span>{{ falha.mensagem }}</span>
+  </section>
+} @else {
+  <section class="surface">
+    @if (carregando()) {
+      <div class="progress-bar-top" aria-hidden="true">
+        <div class="progress-bar-fill"></div>
+      </div>
+    }
+
+    @if (!carregando() && itens().length === 0) {
+      <div class="empty-table">
+        <p class="empty-title">Nenhum chamado encontrado</p>
+        <p class="empty-sub">
+          Ajuste os filtros selecionados ou envie um novo chamado para triagem.
+        </p>
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Descrição</th>
+              <th>Sugestão IA</th>
+              <th>Decisão</th>
+              <th>Revisor</th>
+              <th>Data</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of itens(); track item.id) {
+              <tr>
+                <td class="mono id-cell">#{{ item.id.slice(0, 8) }}</td>
+                <td>
+                  <div class="desc-main" [title]="item.textoOriginal">
+                    {{ item.textoOriginal }}
+                  </div>
+                  @if (item.anexo; as anexo) {
+                    <span class="mono desc-sub">{{ anexo.nome }}</span>
+                  }
+                </td>
+                <td class="nowrap">
+                  <app-prioridade-dot
+                    [prioridade]="item.prioridadeProposta"
+                    [compacto]="true"
+                  />
+                </td>
+                <td class="nowrap">
+                  @if (item.statusFluxo === 'AGUARDANDO_REVISAO') {
+                    <span class="status-pending">Aguardando revisão</span>
+                  } @else if (item.statusFluxo === 'REJEITADO') {
+                    <span class="status-rejected">Rejeitado</span>
+                  } @else if (item.statusFluxo === 'CONFIRMADO') {
+                    <app-prioridade-dot
+                      [prioridade]="item.prioridadeConfirmada ?? item.prioridadeProposta"
+                    />
+                  } @else {
+                    <div class="decision-wrap">
+                      @if (item.prioridadeConfirmada; as prioFinal) {
+                        <app-prioridade-dot [prioridade]="prioFinal" />
+                      }
+                      @if (item.divergenciaIa) {
+                        <span class="tag-hairline-neutral">Divergência</span>
+                      }
+                    </div>
+                  }
+                </td>
+                <td class="nowrap reviewer-cell">
+                  {{ item.revisadoPor ?? '—' }}
+                </td>
+                <td class="mono id-cell nowrap">
+                  {{ item.criadoEm | date: 'dd/MM HH:mm' }}
+                </td>
+                <td class="action-cell nowrap">
+                  @if (item.statusFluxo === 'AGUARDANDO_REVISAO') {
+                    <a
+                      class="btn btn-secondary btn-sm"
+                      [routerLink]="['/chamados', item.id]"
+                    >
+                      Revisar →
+                    </a>
+                  } @else {
+                    <a
+                      class="btn btn-ghost btn-sm"
+                      [routerLink]="['/chamados', item.id]"
+                    >
+                      Abrir
+                    </a>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="surface-footer table-footer-text">
+        <span>Mostrando {{ itens().length }} de {{ total() }} chamados</span>
+        <div class="pager">
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            [disabled]="pagina() <= 1 || carregando()"
+            (click)="mudarPagina(-1)"
+          >
+            Anterior
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            [disabled]="!temProximaPagina() || carregando()"
+            (click)="mudarPagina(1)"
+          >
+            Próxima
+          </button>
+        </div>
+      </div>
+    }
+  </section>
+}

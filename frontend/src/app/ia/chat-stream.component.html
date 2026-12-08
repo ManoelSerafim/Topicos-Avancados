@@ -1,25 +1,60 @@
-<form (ngSubmit)="enviar()">
-  <label for="mensagem">Mensagem</label>
-  <textarea
-    id="mensagem"
-    name="mensagem"
-    [(ngModel)]="mensagem"
-    maxlength="2000"
-    required
-  ></textarea>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Chat com streaming</h1>
+    <p class="page-subtitle">
+      Fluxo legado de conversa incremental com suporte a cancelamento via AbortController.
+    </p>
+  </div>
+  <span class="tag-hairline-neutral">Secundário</span>
+</div>
 
-  <button type="submit" [disabled]="status() === 'loading'">
-    Enviar
-  </button>
+<section class="surface" style="padding: 22px 24px;">
+  <form (ngSubmit)="enviar()">
+    <label for="mensagem" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px;">
+      Mensagem
+    </label>
+    <textarea
+      id="mensagem"
+      name="mensagem"
+      class="textarea-box"
+      style="min-height: 110px; margin-bottom: 12px;"
+      [(ngModel)]="mensagem"
+      maxlength="2000"
+      placeholder="Digite uma pergunta para testar o streaming..."
+      required
+    ></textarea>
 
-  <button
-    type="button"
-    (click)="cancelar()"
-    [disabled]="status() !== 'loading'"
-  >
-    Cancelar
-  </button>
-</form>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+      <span class="mono" style="font-size: 12px; color: var(--text-muted);">
+        Status: {{ status() }}
+      </span>
+      <div style="display: flex; gap: 8px;">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="cancelar()"
+          [disabled]="status() !== 'loading'"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="status() === 'loading'"
+        >
+          Enviar
+        </button>
+      </div>
+    </div>
+  </form>
 
-<p>Status: {{ status() }}</p>
-<pre aria-live="polite">{{ resposta() }}</pre>
+  @if (resposta()) {
+    <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-subtle);">
+      <span class="micro-label">Resposta</span>
+      <pre
+        aria-live="polite"
+        style="margin: 8px 0 0; white-space: pre-wrap; font-family: var(--font-sans); font-size: 13.5px; color: var(--text-primary);"
+      >{{ resposta() }}</pre>
+    </div>
+  }
+</section>
