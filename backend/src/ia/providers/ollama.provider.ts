@@ -2,6 +2,7 @@ import { HttpService } from '@nestjs/axios';
 import {
   BadGatewayException,
   GatewayTimeoutException,
+  HttpException,
   Injectable,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -67,6 +68,52 @@ export class OllamaProvider implements ModeloProvider {
     private readonly config: ConfigService,
   ) { }
 
+  private centralizarTratemento(erro: unknown): never {
+    if (
+      axios.isCancel(erro) ||
+      (axios.isAxiosError(erro) && erro.code === 'ERR_CANCELED')
+    ) {
+      throw new HttpException('Requisição cancelada pelo cliente', 499);
+    }
+
+    if (erro instanceof HttpException) {
+      throw erro;
+    }
+
+    if (axios.isAxiosError(erro)) {
+      if (
+        erro.code === 'ECONNABORTED' ||
+        erro.code === 'ETIMEDOUT'
+      ) {
+        throw new GatewayTimeoutException(
+          'Tempo limite da inferência excedido',
+        );
+      }
+
+      const errosConexao = [
+        'ECONNREFUSED',
+        'ECONNRESET',
+        'ENOTFOUND',
+        'EAI_AGAIN',
+        'EHOSTUNREACH',
+        'ENETUNREACH',
+      ];
+
+      if (
+        errosConexao.includes(erro.code ?? '') ||
+        (erro.response && erro.response.status >= 500)
+      ) {
+        throw new ServiceUnavailableException(
+          'Servidor de IA indisponível',
+        );
+      }
+    }
+
+    throw new BadGatewayException(
+      'Falha na comunicação com o modelo',
+    );
+  }
+
   async gerar(input: GerarRespostaInput): Promise<GerarRespostaOutput> {
     const baseUrl = this.config.getOrThrow<string>('OLLAMA_BASE_URL');
     const model = this.config.getOrThrow<string>('OLLAMA_MODEL');
@@ -79,6 +126,7 @@ export class OllamaProvider implements ModeloProvider {
         `${baseUrl}/api/chat`,
         {
           model,
+          ...(input.format ? { format: input.format } : {}),
           messages: [
             {
               role: 'user',
@@ -87,7 +135,7 @@ export class OllamaProvider implements ModeloProvider {
           ],
           stream: false,
         },
-        { timeout },
+        { timeout, signal: input.signal },
       );
 
       const content = response.data.message?.content?.trim();
@@ -103,23 +151,7 @@ export class OllamaProvider implements ModeloProvider {
         tokensSaida: response.data.eval_count,
       };
     } catch (error: unknown) {
-      if (error instanceof BadGatewayException) {
-        throw error;
-      }
-
-      if (axios.isAxiosError(error)) {
-        if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
-          throw new GatewayTimeoutException(
-            'Tempo limite da inferência excedido',
-          );
-        }
-
-        if (error.code === 'ECONNREFUSED') {
-          throw new ServiceUnavailableException('Servidor de IA indisponível');
-        }
-      }
-
-      throw new BadGatewayException('Falha ao consultar o modelo');
+      this.centralizarTratemento(error);
     }
   }
 
@@ -285,10 +317,11 @@ export class OllamaProvider implements ModeloProvider {
         `${baseUrl}/api/chat`,
         {
           model,
+          ...(input.format ? { format: input.format } : {}),
           messages: [message],
           stream: false,
         },
-        { timeout },
+        { timeout, signal: input.signal },
       );
 
       const resposta = response.data.message?.content?.trim();
@@ -304,25 +337,7 @@ export class OllamaProvider implements ModeloProvider {
         tokensSaida: response.data.eval_count,
       };
     } catch (error: unknown) {
-      if (error instanceof BadGatewayException) {
-        throw error;
-      }
-
-      if (axios.isAxiosError(error)) {
-        if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
-          throw new GatewayTimeoutException(
-            'Tempo limite da análise excedido',
-          );
-        }
-
-        if (error.code === 'ECONNREFUSED') {
-          throw new ServiceUnavailableException(
-            'Servidor de IA indisponível',
-          );
-        }
-      }
-
-      throw new BadGatewayException('Falha ao analisar o arquivo');
+      this.centralizarTratemento(error);
     }
   }
 

@@ -19,9 +19,11 @@ Regras obrigatórias:
 
 Formato de resposta:
 {
-  "prioridade": "CRITICA|ALTA|MEDIA|BAIXA|REVISAO_HUMANA",
+  "prioridade": "ALTA",
   "justificativa": "Justificativa curta baseada apenas no chamado, máximo 2 frases. Se prioridade for REVISAO_HUMANA, explique que o impacto/alcance não estão claros."
 }
+
+O campo "prioridade" deve conter exatamente um dos valores permitidos, nunca a lista de opções.
 
 <chamado>
 ${texto.trim()}

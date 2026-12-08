@@ -1,0 +1,94 @@
+PROCEDIMENTOS DE ESCALONAMENTO DE CHAMADOS
+
+1. OBJETIVO
+
+Estabelecer orientações para encaminhamento de chamados críticos e chamados que necessitam de revisão humana.
+
+2. IDENTIFICAÇÃO DE CASOS CRÍTICOS
+
+Um chamado deve receber atenção imediata quando apresentar evidências de:
+- Indisponibilidade de serviço essencial.
+- Interrupção de atividades importantes em vários setores.
+- Bloqueio total de operação sem alternativa disponível.
+- Falha generalizada de infraestrutura ou autenticação.
+- Risco significativo à continuidade dos serviços da organização.
+
+A classificação CRITICA deve ser acompanhada de justificativa objetiva, baseada nas informações registradas no chamado.
+
+3. PROCEDIMENTO PARA CHAMADOS CRÍTICOS
+
+Ao identificar um possível caso crítico:
+
+1. Registrar a descrição original do problema.
+2. Identificar os sistemas, serviços ou atividades afetados.
+3. Verificar a abrangência informada.
+4. Verificar se existe alternativa operacional.
+5. Encaminhar o chamado para atendimento prioritário conforme o procedimento interno.
+6. Comunicar a equipe responsável pelo serviço afetado, utilizando os canais institucionais.
+7. Registrar as atualizações relevantes no histórico do chamado.
+8. Acompanhar o atendimento até a normalização ou definição de encaminhamento.
+
+A classificação automática não deve substituir os procedimentos internos de resposta a incidentes.
+
+4. ENCAMINHAMENTO PARA REVISÃO HUMANA
+
+Utilizar REVISAO_HUMANA quando:
+- As informações do chamado forem insuficientes.
+- Existirem dados contraditórios.
+- A abrangência do problema não estiver identificada.
+- Não for possível determinar o grau de bloqueio.
+- Não estiver claro se existe alternativa operacional.
+- A IA não conseguir justificar uma prioridade com segurança.
+
+Nesses casos:
+
+1. Registrar a proposta como REVISAO_HUMANA.
+2. Manter a justificativa sobre a insuficiência ou inconsistência das informações.
+3. Encaminhar o chamado para um atendente.
+4. Solicitar informações complementares quando necessário.
+5. Aguardar a decisão humana sobre a prioridade.
+
+5. RESPONSABILIDADE DO ATENDENTE
+
+O atendente responsável pela revisão deve:
+
+- Analisar a descrição original do chamado.
+- Consultar as fontes e evidências disponíveis.
+- Verificar a abrangência e o impacto operacional.
+- Confirmar ou corrigir a prioridade proposta.
+- Informar uma justificativa quando necessário.
+- Registrar seu identificador ou nome de revisor.
+- Registrar observações relevantes sobre a decisão.
+
+6. AÇÕES DISPONÍVEIS NA REVISÃO
+
+CONFIRMAR:
+Utilizar quando a prioridade proposta pela IA estiver adequada e não exigir revisão por falta de classificação concreta.
+
+CORRIGIR:
+Utilizar quando o atendente identificar que a prioridade adequada é diferente da proposta ou quando a IA tiver solicitado revisão humana.
+
+REJEITAR:
+Utilizar quando o chamado não puder prosseguir no fluxo atual, registrando obrigatoriamente uma observação que explique o motivo da rejeição.
+
+7. REGISTRO E RASTREABILIDADE
+
+Toda revisão humana deve registrar:
+- A decisão tomada.
+- A prioridade confirmada, quando aplicável.
+- O responsável pela revisão.
+- A data e hora da revisão.
+- A justificativa ou observação pertinente.
+- A existência de divergência em relação à proposta da IA.
+
+8. REGRAS GERAIS
+
+- Não inventar informações para justificar uma prioridade.
+- Não tratar REVISAO_HUMANA como prioridade operacional definitiva.
+- Não confirmar automaticamente uma proposta REVISAO_HUMANA.
+- Encaminhar casos de possível impacto crítico sem informações suficientes para avaliação humana.
+- Preservar o histórico das decisões.
+- Utilizar os canais e procedimentos institucionais de escalonamento.
+- Não incluir senhas, tokens, dados pessoais ou informações confidenciais nos documentos da base de conhecimento.
+
+FIM DO DOCUMENTO.

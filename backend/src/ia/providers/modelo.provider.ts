@@ -1,5 +1,7 @@
 export interface GerarRespostaInput {
   mensagem: string;
+  signal?: AbortSignal;
+  format?: 'json';
 }
 
 export interface GerarStreamInput {
@@ -11,6 +13,8 @@ export interface AnalisarArquivoInput {
   prompt: string;
   imagemBase64?: string;
   textoDocumento?: string;
+  signal?: AbortSignal;
+  format?: 'json';
 }
 
 export interface AnalisarArquivoOutput {
