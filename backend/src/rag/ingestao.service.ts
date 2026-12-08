@@ -6,7 +6,7 @@ import {
   DocumentoCatalogado,
   ResultadoIngestao,
   TrechoDocumento,
-} from '../types/types.js';
+} from '../types/types';
 
 const EXTENSOES = new Set(['.txt', '.md']);
 const LIMITE_TRECHO = 1200;
@@ -16,10 +16,10 @@ export class IngestaoService {
   private readonly logger = new Logger(IngestaoService.name);
 
   private readonly diretorioFontes =
-    process.env.RAG_SOURCE_DIR ?? '/app/base-conhecimento';
+    process.env.RAG_SOURCE_DIR ?? join(process.cwd(), 'base-conhecimento');
 
   private readonly diretorioSaida =
-    process.env.RAG_OUTPUT_DIR ?? '/app/data/rag';
+    process.env.RAG_OUTPUT_DIR ?? join(process.cwd(), 'data', 'rag');
 
   async executar(): Promise<ResultadoIngestao> {
     let nomes: string[];

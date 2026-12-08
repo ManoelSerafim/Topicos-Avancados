@@ -1,3 +1,13 @@
+jest.mock('@nestjs/typeorm', () => {
+  const { Inject } = jest.requireActual('@nestjs/common');
+  return {
+    InjectRepository: (entity: { name: string }) =>
+      Inject(`${entity.name}Repository`),
+    getRepositoryToken: (entity: { name: string }) =>
+      `${entity.name}Repository`,
+  };
+});
+
 import { BadGatewayException } from '@nestjs/common';
 import { ChamadosService } from '../../../../src/chamados/chamados.service';
 import { AvaliadorPrioridadeService } from '../../../../src/chamados/avaliacao-prioridade/avaliador-prioridade.service';

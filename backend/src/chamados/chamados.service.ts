@@ -169,8 +169,8 @@ export class ChamadosService {
     const prioridade = parsed.prioridade.trim().toUpperCase();
 
     if (
-      !isChamadoPrioridade(parsed.prioridade) &&
-      parsed.prioridade !== 'REVISAO_HUMANA'
+      !isChamadoPrioridade(prioridade) &&
+      prioridade !== 'REVISAO_HUMANA'
     ) {
       throw new BadGatewayException(
         'O modelo retornou uma prioridade inválida',
@@ -274,9 +274,9 @@ async revisarChamado(
     }
 
     chamado.statusFluxo = 'CONFIRMADO';
-    const prioridade = chamado.prioridadeProposta;
-    chamado.justificativaConfirmada = prioridade
-      dto.justificativaConfirmada ?? chamado.justificativaProposta;
+    chamado.prioridadeConfirmada = chamado.prioridadeProposta;
+    chamado.justificativaConfirmada =
+      dto.justificativaConfirmada?.trim() || chamado.justificativaProposta;
     chamado.divergenciaIa = false;
   }
 
@@ -293,7 +293,7 @@ async revisarChamado(
     chamado.statusFluxo = 'CORRIGIDO';
     chamado.prioridadeConfirmada = dto.prioridadeConfirmada;
     chamado.justificativaConfirmada =
-      dto.justificativaConfirmada ?? null;
+      dto.justificativaConfirmada?.trim() || chamado.justificativaProposta;
 
     chamado.divergenciaIa =
       dto.prioridadeConfirmada !== chamado.prioridadeProposta;

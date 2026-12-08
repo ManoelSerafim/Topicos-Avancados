@@ -32,7 +32,7 @@ async function seed() {
         justificativa_confirmada:
           'Prioridade mantida após avaliação humana.',
         status_fluxo: 'CONFIRMADO',
-        origem_ultima_alteracao: 'HUMANO',
+        origem_ultima_alteracao: 'REVISAO_HUMANA',
         observacao_revisao: 'Classificação confirmada.',
       },
       {
@@ -47,7 +47,7 @@ async function seed() {
         justificativa_confirmada:
           'A proximidade com a instalação elétrica exige atendimento prioritário.',
         status_fluxo: 'CORRIGIDO',
-        origem_ultima_alteracao: 'HUMANO',
+        origem_ultima_alteracao: 'REVISAO_HUMANA',
         observacao_revisao:
           'Prioridade alterada de média para alta após avaliação.',
         divergencia_ia: true,
@@ -61,7 +61,7 @@ async function seed() {
           'A solicitação não apresenta informações suficientes para caracterizar uma ocorrência de manutenção.',
         revisao_humana_obrigatoria: true,
         status_fluxo: 'REJEITADO',
-        origem_ultima_alteracao: 'HUMANO',
+        origem_ultima_alteracao: 'REVISAO_HUMANA',
         observacao_revisao:
           'Solicitação rejeitada por ausência de justificativa técnica.',
       },

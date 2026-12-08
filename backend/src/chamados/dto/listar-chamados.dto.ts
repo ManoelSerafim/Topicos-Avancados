@@ -9,8 +9,8 @@ import {
 } from 'class-validator';
 
 import {
-  type ChamadoPrioridade,
   type ChamadoStatusFluxo,
+  type PrioridadeProposta,
 } from '../../types/types';
 
 export class ListarChamadosDto {
@@ -29,8 +29,9 @@ export class ListarChamadosDto {
     MEDIA: 'MEDIA',
     ALTA: 'ALTA',
     CRITICA: 'CRITICA',
+    REVISAO_HUMANA: 'REVISAO_HUMANA',
   })
-  prioridade?: ChamadoPrioridade;
+  prioridade?: PrioridadeProposta;
 
   @IsOptional()
   @Transform(({ value }) => {

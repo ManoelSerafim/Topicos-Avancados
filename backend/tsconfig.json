@@ -23,6 +23,6 @@
     "noFallthroughCasesInSwitch": false,
     "types": ["jest", "node"],
   },
-  "include": ["src/**/*", "test/**/*", "../avaliacao-prioridade"],
+  "include": ["src/**/*", "test/**/*"],
   "exclude": ["node_modules", "dist"]
 }

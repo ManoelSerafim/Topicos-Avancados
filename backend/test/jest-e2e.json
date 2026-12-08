@@ -24,6 +24,6 @@
     ]
   },
   "transformIgnorePatterns": [
-    "node_modules/(?!(@nestjs/config|@nestjs/axios)/)"
+    "node_modules/(?!(@nestjs/typeorm|@nestjs/config|@nestjs/axios)/)"
   ]
 }

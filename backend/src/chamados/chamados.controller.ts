@@ -36,12 +36,12 @@ import { RevisarChamadoDto } from './dto/revisar-chamado.dto';
 export class ChamadosController {
   constructor(private readonly chamados: ChamadosService) { }
 
-  @Get('listar')
+  @Get()
   listarChamados(@Query() filtros: ListarChamadosDto) {
     return this.chamados.getChamados(filtros);
   }
 
-  @Get('listar/:id')
+  @Get(':id')
   getChamadosId(@Param('id', ParseUUIDPipe) id: string) {
     return this.chamados.getChamadosId(id);
   }
@@ -80,6 +80,7 @@ export class ChamadosController {
       }),
       new FileTypeValidator({
         fileType: /^(image\/(png|jpeg|webp)|text\/plain)$/,
+        fallbackToMimetype: true,
       }),
     ],
     fileIsRequired: false,
